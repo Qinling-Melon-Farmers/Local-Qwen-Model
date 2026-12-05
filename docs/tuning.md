@@ -4,6 +4,8 @@
 
 ## 1. 用相同材料建立基线
 
+仓库已有固定负载脚本 `python bench_llama.py --rows 80 --tokens 128 --rounds 3`。要把试验参数保存为工作台选项并复测，请参照[工作台开发示例](workbench-development.md)。
+
 在仓库根目录激活已有 Python 环境，填写好本机配置，然后执行：
 
 ```powershell

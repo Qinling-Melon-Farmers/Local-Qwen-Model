@@ -8,6 +8,13 @@
 !docs/
 !docs/*.md
 !smoke.py
+!llama-presets.json
+!vision_check.py
+!bench_llama.py
+!docs/images/
+!docs/images/instrument.png
+!docs/images/dispatch-1.png
+!docs/images/dispatch-2.png
 !translations/
 !translations/native-zh.json
 !translations/NOTICE.txt

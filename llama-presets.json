@@ -1,0 +1,38 @@
+{
+  "llama64": {
+    "title": "日常开发与识图",
+    "quant": "IQ4_XS",
+    "context": 65536,
+    "cpu_experts": 35,
+    "threads": 16,
+    "key_type": "q8_0",
+    "value_type": "q8_0",
+    "cache_mib": 768,
+    "vision": true,
+    "measurement": "实输 47,647 tokens：首 token 117.6 秒，解码 21.3 tok/s。"
+  },
+  "llama128": {
+    "title": "长对话与代码",
+    "quant": "IQ4_XS",
+    "context": 131072,
+    "cpu_experts": 40,
+    "threads": 16,
+    "key_type": "q8_0",
+    "value_type": "q8_0",
+    "cache_mib": 0,
+    "vision": true,
+    "measurement": "实输 97,647 tokens：首 token 256.3 秒，解码 21.5 tok/s。"
+  },
+  "q3-code64": {
+    "title": "代码交接",
+    "quant": "IQ3_S",
+    "context": 65536,
+    "cpu_experts": 36,
+    "threads": 16,
+    "key_type": "f16",
+    "value_type": "f16",
+    "cache_mib": 768,
+    "vision": false,
+    "measurement": "实输 16,411 tokens：预填充 395.3 tok/s，解码 35.0 tok/s。"
+  }
+}
