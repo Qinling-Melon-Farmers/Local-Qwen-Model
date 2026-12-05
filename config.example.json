@@ -1,0 +1,8 @@
+{
+  "llama": "engines/llama/llama-server.exe",
+  "model": "weights/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+  "mmproj": "",
+  "strata": "engines/Strata/terminal/serve/server.py",
+  "strata_config": "settings/strata-128k.json",
+  "port": 8080
+}

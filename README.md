@@ -1,0 +1,25 @@
+# 在 8 GiB 显卡上运行 Qwen4-35B-A3B
+
+这份 Windows 教程从一台 RTX 4060 Laptop、32 GiB 内存的实测出发。读者可以在中文工作台启动原生推理服务，用浏览器聊天，或把本地地址接入编程 Agent。
+
+| 你要做什么 | 先试哪个预设 | 本机表现 |
+| --- | --- | --- |
+| 日常写代码、工具调用、识图 | llama.cpp 64K | IQ4_XS、双 Q8 KV；识图需要单独提供视觉投影器。连续生成 512 tokens，三轮解码中位数 36.6 tok/s。 |
+| 长对话，还要生成较多文字 | llama.cpp 128K | 实输 97,647 tokens，解码 21.5 tok/s。 |
+| 在长材料中定位、核对少量信息 | Strata 128K | 同一份材料总耗时 157.7 秒，llama.cpp 为 259.2 秒。此预设用于文本。 |
+
+## 第一次启动
+
+1. 准备已有的 Python 3 环境。运行 `python -m tkinter` 确认能弹出窗口。命令行启动无需 Tk。原生 CUDA 引擎和权重需自行下载，见[部署与验收](docs/deployment.md)。
+2. 从 b12973 的 Windows CUDA 发行包解压 llama.cpp，保留配套 DLL。下载原配 UD-IQ4_XS 两个 GGUF 分片，按发布方校验值核对。两片约 29.84 GiB，建议放在 NVMe。若需要视觉，再下载与该模型匹配的 mmproj。
+3. 在仓库目录运行 `Copy-Item config.example.json config.local.json`。用编辑器填写 `llama`、`model` 和可选的 `mmproj`。支持相对仓库的路径，也可填写自己的绝对路径。Windows JSON 路径可用正斜杠。Strata 用户另见[编译与转换](docs/strata.md)。
+4. 在该 Python 环境双击或执行 `Open-Workbench.cmd`，选预设并启动。观察引擎控制台，加载完成后点「查询服务」「打开原生网页」。切换前，在原引擎控制台按 Ctrl+C。终端也可直接执行 `python workbench.py --run llama64`。
+5. Agent 选 OpenAI 兼容接口，默认地址为 `http://127.0.0.1:8080/v1`，模型 ID 从 `/v1/models` 读取。先用[验收任务](docs/deployment.md)验证一次真实的工具往返。Anthropic 协议客户端需选择引擎或适配器实际提供的对应端点。
+
+界面的预设名显示将要启动的参数。「查询服务」读取当前端口。两档 llama.cpp 使用同一个模型 ID，可从 `/slots` 的 `n_ctx` 和引擎加载日志核对实际窗口。Agent 里的输入预算影响它何时截断或压缩，服务窗口在引擎启动时分配。
+
+## 调优与复测
+
+[配置取舍与实测](docs/results.md)解释为何保留 IQ4_XS，以及 NVFP4、Q6、MTP 的实测代价。[复测方法](docs/benchmark.md)给出了长输入和连续生成的计量口径。服务就绪后可运行 `python smoke.py`，用公开合成题检查一次推理往返。
+
+本仓库提供便携教学工作台与三个推荐预设。引擎的原生网页随所用引擎发行包加载。所有命令默认在回环地址工作。

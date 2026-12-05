@@ -1,0 +1,14 @@
+*
+!.gitignore
+!README.md
+!AGENTS.md
+!workbench.py
+!Open-Workbench.cmd
+!config.example.json
+!docs/
+!docs/*.md
+!smoke.py
+!translations/
+!translations/native-zh.json
+!translations/NOTICE.txt
+!translations/strata-native-web.patch

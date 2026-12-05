@@ -1,0 +1,48 @@
+diff --git a/terminal/serve/server.py b/terminal/serve/server.py
+index a8fad5e..979dabb 100644
+--- a/terminal/serve/server.py
++++ b/terminal/serve/server.py
+@@ -7473,6 +7473,7 @@ def body_limit() -> int:
+ 
+ 
+ def make_handler(svc: Service):
++    web_root = Path(os.environ.get("STRATA_WEB_ROOT", ROOT / "serve" / "web"))
+     class Handler(BaseHTTPRequestHandler):
+         timeout = PEER_STALL_S
+         protocol_version = "HTTP/1.0"                       # SSE ends by closing the connection
+@@ -7796,7 +7797,7 @@ def make_handler(svc: Service):
+             if path.startswith("/fonts/"):
+                 # the web app's font (Outfit, OFL: serve/web/fonts); the page falls back to the system font
+                 name = path[len("/fonts/"):]
+-                f = ROOT / "serve" / "web" / "fonts" / name
++                f = web_root / "fonts" / name
+                 if "/" in name or "\\" in name or not name.endswith(".woff2") or not f.is_file():
+                     self._json(404, {"error": {"message": "not found"}})
+                     return
+@@ -7808,7 +7809,7 @@ def make_handler(svc: Service):
+                 self.end_headers()
+                 self.wfile.write(body)
+                 return
+-            sub = web_subtree_file(path)
++            sub = web_subtree_file(path, web_root)
+             if path.startswith(("/web/locales/", "/web/vendor/")):
+                 # the page's translations (serve/web/locales/<lang>.json) and the vendored KaTeX (serve/web/vendor):
+                 # only whitelisted names and types, never a path out of those folders
+@@ -7828,7 +7829,7 @@ def make_handler(svc: Service):
+                 name = path[len("/web/"):]
+                 types = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+                          ".svg": "image/svg+xml"}
+-                f = ROOT / "serve" / "web" / name
++                f = web_root / name
+                 ext = os.path.splitext(name)[1]
+                 if "/" in name or "\\" in name or ext not in types or not f.is_file():
+                     self._json(404, {"error": {"message": "not found"}})
+@@ -8071,7 +8072,7 @@ def make_handler(svc: Service):
+                     self._json(200, svc.mcp.status() if svc.mcp else {"servers": [], "tools": 0})
+                 return
+             if path == "" or (path == "/api-monitor" and svc.api_monitor):
+-                body = (ROOT / "serve" / "web" / ("monitor.html" if path else "index.html")).read_bytes()
++                body = (web_root / ("monitor.html" if path else "index.html")).read_bytes()
+                 self.send_response(200)
+                 self.send_header("Content-Type", "text/html; charset=utf-8")
+                 if not path:
