@@ -10,6 +10,15 @@
 
 ## 第一次启动
 
+第一次部署可按下面五步操作。已有服务的读者可直接按问题查表。
+
+| 想解决的问题 | 去哪里看 |
+| --- | --- |
+| 硬盘能放哪档？Q4 换表、Q5、Q6、Q8、NVFP4 会占多少显存和 RAM？ | [七档量化、首 token 与 64K/128K 长材料对照](docs/hardware-results.md) |
+| 哪个参数先改？怎样给专家缓存留显存、开一步 MTP、验证 KV 精度和前缀复用？ | [可执行的调优步骤、参数表与回退方法](docs/tuning.md) |
+| 测的是怎样的题？能读图、用工具、交付一个完整的代码修改吗？ | [任务样例、七个 Agent 和编译器交接结果](docs/task-results.md) |
+| 如何编译 Strata、转换权重并启动服务？ | [Strata 编译与配置](docs/strata.md) |
+
 1. 准备已有的 Python 3 环境。运行 `python -m tkinter` 确认能弹出窗口。命令行启动无需 Tk。原生 CUDA 引擎和权重需自行下载，见[部署与验收](docs/deployment.md)。
 2. 从 b12973 的 Windows CUDA 发行包解压 llama.cpp，保留配套 DLL。下载原配 UD-IQ4_XS 两个 GGUF 分片，按发布方校验值核对。两片约 29.84 GiB，建议放在 NVMe。若需要视觉，再下载与该模型匹配的 mmproj。
 3. 在仓库目录运行 `Copy-Item config.example.json config.local.json`。用编辑器填写 `llama`、`model` 和可选的 `mmproj`。支持相对仓库的路径，也可填写自己的绝对路径。Windows JSON 路径可用正斜杠。Strata 用户另见[编译与转换](docs/strata.md)。

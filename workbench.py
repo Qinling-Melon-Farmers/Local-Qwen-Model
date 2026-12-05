@@ -15,6 +15,11 @@ PRESETS = {
     "strata128": "Strata　IQ4_XS　双 INT8　128K",
 }
 HTTP = build_opener(ProxyHandler({}))
+DETAILS = {
+    "llama64": "日常开发与识图｜65,536 tokens\n35 层 CPU 路由专家，16 个解码线程，额外会话缓存 768 MiB。识图需配置 mmproj。\n实输 47,647 tokens：首 token 117.6 秒，解码 21.3 tok/s。",
+    "llama128": "长对话与代码｜131,072 tokens\n40 层 CPU 路由专家，16 个解码线程，额外会话缓存 0 MiB。识图需配置 mmproj。\n实输 97,647 tokens：首 token 256.3 秒，解码 21.5 tok/s。",
+    "strata128": "长材料检索｜131,072 tokens\n教程配置使用映射专家、自动专家缓存、1,024-token 分块和文本模式。\n实输 97,647 tokens：首 token 152.5 秒，解码 12.3 tok/s。",
+}
 
 
 def config():
@@ -87,6 +92,11 @@ def panel():
     ttk.Label(frame, text="待启动预设").pack(anchor="w")
     for key, label in PRESETS.items():
         ttk.Radiobutton(frame, text=label, variable=selected, value=key).pack(anchor="w")
+    detail = tk.StringVar(value=DETAILS[selected.get()])
+    selected.trace_add("write", lambda *_: detail.set(DETAILS[selected.get()]))
+    box = ttk.LabelFrame(frame, text="预设说明与参考机实测", padding=8)
+    box.pack(fill="x", pady=6)
+    ttk.Label(box, textvariable=detail, wraplength=440, justify="left").pack(anchor="w")
 
     def action(which):
         try:
@@ -124,10 +134,16 @@ def panel():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--run", choices=PRESETS)
-    choice = parser.parse_args().run
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--run", choices=PRESETS)
+    actions.add_argument("--print-args", choices=PRESETS, help="输出本机启动参数 JSON，供复核或单项调优")
+    options = parser.parse_args()
+    choice = options.run or options.print_args
     if choice:
         try:
+            if options.print_args:
+                print(json.dumps(command(choice, config())))
+                sys.exit(0)
             sys.exit(start(choice, config()).wait())
         except (OSError, ValueError, KeyError) as exc:
             sys.exit(str(exc))
