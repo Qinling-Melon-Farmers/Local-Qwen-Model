@@ -10,12 +10,14 @@ import webbrowser
 
 ROOT = Path(__file__).resolve().parent
 PRESETS = {
+    "q3-code64": "llama.cpp　IQ3_S　双 F16　64K",
     "llama64": "llama.cpp　IQ4_XS　双 Q8　64K",
     "llama128": "llama.cpp　IQ4_XS　双 Q8　128K",
     "strata128": "Strata　IQ4_XS　双 INT8　128K",
 }
 HTTP = build_opener(ProxyHandler({}))
 DETAILS = {
+    "q3-code64": "代码交接｜65,536 tokens\n36 层 CPU 路由专家，16 个解码线程，文本模式。\n参考机实输 16,411 tokens：预填充 395.3 tok/s，解码 35.0 tok/s。",
     "llama64": "日常开发与识图｜65,536 tokens\n35 层 CPU 路由专家，16 个解码线程，额外会话缓存 768 MiB。识图需配置 mmproj。\n实输 47,647 tokens：首 token 117.6 秒，解码 21.3 tok/s。",
     "llama128": "长对话与代码｜131,072 tokens\n40 层 CPU 路由专家，16 个解码线程，额外会话缓存 0 MiB。识图需配置 mmproj。\n实输 97,647 tokens：首 token 256.3 秒，解码 21.5 tok/s。",
     "strata128": "长材料检索｜131,072 tokens\n教程配置使用映射专家、自动专家缓存、1,024-token 分块和文本模式。\n实输 97,647 tokens：首 token 152.5 秒，解码 12.3 tok/s。",
@@ -52,21 +54,27 @@ def command(key, data):
             raise ValueError("请检查 Strata 配置的 model_name 和原配 IQ4_XS 专家包。")
         return [sys.executable, file(data, "strata"), "--engine", "strata", "--config", path,
                 "--host", "127.0.0.1", "--port", port]
-    model = file(data, "model")
+    q3 = key == "q3-code64"
+    quant = "IQ3_S" if q3 else "IQ4_XS"
+    if q3 and not data.get("model_q3"):
+        raise ValueError("请在 config.local.json 中填写 model_q3，指向 UD-IQ3_S 第一分片。")
+    model = file(data, "model_q3" if q3 else "model")
     filename = Path(model).name
-    if "IQ4_XS" not in filename or not filename.endswith("00001-of-00002.gguf"):
-        raise ValueError("请选择原配 IQ4_XS 第一分片。")
+    if quant not in filename or not filename.endswith("00001-of-00002.gguf"):
+        raise ValueError(f"请选择原配 {quant} 第一分片。")
     if not Path(model).with_name(filename.replace("00001-of", "00002-of")).is_file():
         raise ValueError("同目录下缺少第二分片。")
-    small = key == "llama64"
-    args = [file(data, "llama"), "-m", model, "--alias", "Qwen4-35B-A3B-UD-IQ4_XS",
+    small = key != "llama128"
+    cpu_experts = {"q3-code64": "36", "llama64": "35", "llama128": "40"}[key]
+    kv = "f16" if q3 else "q8_0"
+    args = [file(data, "llama"), "-m", model, "--alias", f"Qwen4-35B-A3B-UD-{quant}",
             "--host", "127.0.0.1", "--port", port, "-np", "1", "-c", "65536" if small else "131072",
             "--load-mode", "mmap", "--lazy-mode", "on", "-ot", "per_layer_token_embd=CPU",
-            "--fit", "off", "-ngl", "all", "--n-cpu-moe", "35" if small else "40",
-            "-ctk", "q8_0", "-ctv", "q8_0", "-fa", "on", "-t", "16", "-tb", "24",
+            "--fit", "off", "-ngl", "all", "--n-cpu-moe", cpu_experts,
+            "-ctk", kv, "-ctv", kv, "-fa", "on", "-t", "16", "-tb", "24",
             "-b", "512", "-ub", "512", "--ctx-checkpoints", "2",
             "--cache-ram", "768" if small else "0", "--jinja", "--ui", "--metrics"]
-    if data.get("mmproj"):
+    if not q3 and data.get("mmproj"):
         args.extend(["--mmproj", file(data, "mmproj"), "--no-mmproj-offload"])
     return args
 
