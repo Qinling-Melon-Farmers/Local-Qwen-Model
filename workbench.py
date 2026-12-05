@@ -96,7 +96,7 @@ def panel():
     root.title("Qwen 本地工作台")
     frame = ttk.Frame(root, padding=18)
     frame.pack(fill="both", expand=True)
-    selected = tk.StringVar(value="llama64")
+    selected = tk.StringVar(value="llama128")
     status = tk.StringVar(value="点击「查询服务」查看当前端口的模型。")
     ttk.Label(frame, text="待启动预设").pack(anchor="w")
     for key, label in PRESETS.items():

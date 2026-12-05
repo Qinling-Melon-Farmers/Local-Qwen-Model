@@ -6,10 +6,10 @@
 2. 在引擎目录中打开 PowerShell，把下面路径换成第一分片的实际位置。使用回环地址和单并发。若需识图，追加 `--mmproj <视觉投影器路径> --no-mmproj-offload`。
 ```powershell
 $model = Read-Host "请输入第一分片的完整路径"
-.\llama-server.exe -m $model --host 127.0.0.1 --port 8080 -np 1 -c 65536 --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --fit off -ngl all --n-cpu-moe 35 -ctk q8_0 -ctv q8_0 -fa on -t 16 -tb 24 -b 512 -ub 512 --ctx-checkpoints 2 --cache-ram 768 --jinja --metrics
+.\llama-server.exe -m $model --host 127.0.0.1 --port 8080 -np 1 -c 131072 --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --fit off -ngl all --n-cpu-moe 40 -ctk q8_0 -ctv q8_0 -fa on -t 16 -tb 24 -b 512 -ub 512 --ctx-checkpoints 2 --cache-ram 0 --jinja --metrics
 ```
 3. 打开原生网页，检查 `/health`、`/v1/models` 和 `/slots`。客户端选 OpenAI 兼容接口 `http://127.0.0.1:8080/v1`，模型 ID 取自模型列表。给一个临时文件写入随机编号，让 Agent 必须调用读取工具，再核对最终回复。工具由客户端实际执行。
-4. 扩到 128K 时，将窗口改为 131072，CPU 专家改为 40，额外会话缓存改为 0。活动会话仍可复用相同前缀。记录实际输入并给输出预留空间。
+4. 这套 128K 参数适用于长程工作，活动会话可复用相同前缀。短会话若常在两项任务间切换，可试 64K、35 层 CPU 专家、768 MiB 额外会话缓存。记录实际输入并给输出预留空间。
 5. Strata 对照使用 Qwen4 适配分支的 q4_lite、CUDA 12.6.3、sm_89。按该分支方法把 GGUF 主干转换成原生专家包，匹配 tokenizer、专家 profile 和独立 Engram，再选择 128K、INT8 KV、映射专家、自动专家缓存和 1,024-token 预填充分块。不同版本的打包格式和支持矩阵需分别核对。
 6. 先用短题测试，再用跨段长材料核对编号、勘误、未知值。分别记录实际输入、预填充与解码 tok/s、首 token 等待、整题用时、整卡显存峰值与最低系统可用 RAM。整卡 GPU 读数包括其他桌面程序。模型服务在局域网或多人环境使用前应另行配置访问控制。
 

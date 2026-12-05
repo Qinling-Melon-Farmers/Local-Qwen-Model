@@ -4,12 +4,14 @@
 
 | 你要做什么 | 先试哪个预设 | 本机表现 |
 | --- | --- | --- |
-| 日常写代码、工具调用、识图 | llama.cpp 64K | IQ4_XS、双 Q8 KV；识图需要单独提供视觉投影器。连续生成 512 tokens，三轮解码中位数 36.6 tok/s。 |
-| 长对话，还要生成较多文字 | llama.cpp 128K | 实输 97,647 tokens，解码 21.5 tok/s。 |
+| 长程 Agent、跨文件开发、长对话（默认） | llama.cpp 128K | 实输 97,647 tokens，解码 21.5 tok/s。可配置视觉投影器。 |
+| 短会话、工具试调、快速识图 | llama.cpp 64K | IQ4_XS、双 Q8 KV；识图需要单独提供视觉投影器。连续生成 512 tokens，三轮解码中位数 36.6 tok/s。 |
 | 文本代码交接，选用较小主干 | llama.cpp Q3 64K，双 F16 KV | IQ3_S 原配两片共 27.76 GiB。16,411-token 材料上预填充 395.3 tok/s，解码 35.0 tok/s。 |
 | 在长材料中定位、核对少量信息 | Strata 128K | 同一份材料总耗时 157.7 秒，llama.cpp 为 259.2 秒。此预设用于文本。 |
 
 ## 第一次启动
+
+长程 Agent 的窗口要容纳系统提示、工具定义、多轮历史和接下来的输出。以预留 8,192 tokens 输出为例，64K 剩 57,344 tokens 给全部输入，128K 剩 122,880。研究机上有客户端光首轮系统提示就超过 22,000 tokens。持续接手工程建议从 128K 起步；一份材料已经超过这个预算时，再考虑拆分、压缩历史或单独复测 256K。[实际输入与资源开销](docs/hardware-results.md)
 
 想把参考机配置改成自己机器的配置，见[从干净检出到自己的预设](docs/workbench-development.md)。其中用一组固定材料比较两种线程数，把候选参数接入工作台，再核对实际引擎命令。[识图原题与三张测试图](docs/task-results.md#识图原题与原图)可在网页里直接查看，也可向本地视觉服务重放。
 
@@ -25,7 +27,7 @@
 1. 准备已有的 Python 3 环境。运行 `python -m tkinter` 确认能弹出窗口。命令行启动无需 Tk。原生 CUDA 引擎和权重需自行下载，见[部署与验收](docs/deployment.md)。
 2. 从 b12973 的 Windows CUDA 发行包解压 llama.cpp，保留配套 DLL。下载原配 UD-IQ4_XS 两个 GGUF 分片，按发布方校验值核对。两片约 29.84 GiB，建议放在 NVMe。若需要视觉，再下载与该模型匹配的 mmproj。
 3. 在仓库目录运行 `Copy-Item config.example.json config.local.json`。用编辑器填写 `llama`、`model` 和可选的 `mmproj`。支持相对仓库的路径，也可填写自己的绝对路径。Windows JSON 路径可用正斜杠。Strata 用户另见[编译与转换](docs/strata.md)。
-4. 在该 Python 环境双击或执行 `Open-Workbench.cmd`，选预设并启动。观察引擎控制台，加载完成后点「查询服务」「打开原生网页」。切换前，在原引擎控制台按 Ctrl+C。终端也可直接执行 `python workbench.py --run llama64`。
+4. 在该 Python 环境双击或执行 `Open-Workbench.cmd`，默认选中 llama.cpp 128K。启动后观察引擎控制台，加载完成后点「查询服务」「打开原生网页」，核对槽窗口为 131,072。切换前，在原引擎控制台按 Ctrl+C。终端也可直接执行 `python workbench.py --run llama128`。
 5. Agent 选 OpenAI 兼容接口，默认地址为 `http://127.0.0.1:8080/v1`，模型 ID 从 `/v1/models` 读取。先用[验收任务](docs/deployment.md)验证一次真实的工具往返。Anthropic 协议客户端需选择引擎或适配器实际提供的对应端点。
 
 界面的预设名显示将要启动的参数。「查询服务」读取当前端口。两档 llama.cpp 使用同一个模型 ID，可从 `/slots` 的 `n_ctx` 和引擎加载日志核对实际窗口。Agent 里的输入预算影响它何时截断或压缩，服务窗口在引擎启动时分配。
